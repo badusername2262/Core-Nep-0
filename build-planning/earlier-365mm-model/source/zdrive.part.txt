@@ -1,0 +1,21 @@
+partdown 2
+part "Z motor and lead screw (stock)" {
+  material "1018 steel"
+  color "#3a3f47"
+  bought
+  // Stock parts list: 42-34 motor (08.201.0005), T8 lead-8 screw "T-Shaped Lead Screw-522" (06.203.0005)
+  param screw_len: length = 522 in 300..800 "Lead screw length"
+
+  // NEMA 17 body, 42 x 42 x 34
+  sketch motor_plan on xy { outline = rect(42, 42, corner: 3) }
+  motor = extrude(motor_plan, 34)
+  // Flexible coupler
+  sketch coupler_plan on motor.end { outline = circle(d: 19) }
+  coupler = extrude(coupler_plan, 25)
+  // T8 lead screw, 8 mm lead
+  sketch screw_plan on coupler.end { outline = circle(d: 8) }
+  screw = extrude(screw_plan, screw_len)
+  color coupler.sides "#9aa1aa"
+  color screw.sides "#c9ccd1"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

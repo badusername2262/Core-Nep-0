@@ -1,0 +1,30 @@
+partdown 2
+part "Front corner idler mount" {
+  material "PETG"
+  color "#e8622c"
+  made by print
+  or made by machine, material "6061-T6"
+  // Origin is on the idler bolt at the plate's underside. The top bar end is at +y.
+
+  sketch plate_plan on xy { outline = rect(56, 54, center: [4, 1], corner: 4) }
+  plate = extrude(plate_plan, 8)
+  sketch flange_plan on xy(-34) { f = rect(30, 8, center: [14, 24]) }
+  flange = extrude(flange_plan, 34)
+  flange_bolts = hole(flange.side(f.top), at: [[24, 24, -24], [4, 24, -24]], d: 5.5, depth: 8)
+  // Upper arm that holds the top of the idler bolt
+  sketch arm_plan on xy(55) { arm = rect(34, 30, center: [9, 4], corner: 4) }
+  arm = extrude(arm_plan, 6)
+  sketch post_plan on xy(8) { post = rect(10, 30, center: [21, 4]) }
+  post = extrude(post_plan, 47)
+  // Two stacked 20T toothed idlers, one per belt level
+  sketch lo_plan on xy(27) { lo = circle(d: 18) }
+  idler_lo = extrude(lo_plan, 8)
+  sketch hi_plan on xy(43) { hi = circle(d: 18) }
+  idler_hi = extrude(hi_plan, 8)
+  sketch bolt_plan on xy(8) { b = circle(d: 5) }
+  bolt = extrude(bolt_plan, 47)
+  color idler_lo.sides "#8c939c"
+  color idler_hi.sides "#8c939c"
+  color bolt.sides "#8c939c"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,34 @@
+partdown 2
+part "A/B motor with rear corner mount" {
+  material "PETG"
+  color "#e8622c"
+  made by print
+  or made by machine, material "6061-T6"
+  // Origin is on the motor shaft at the mount plate's underside. The top bar end is at -y.
+  param pulley_z: length = 27 in 10..45 "Pulley height above the plate"
+
+  // Plate that hangs off the end of the side top bar
+  sketch plate_plan on xy { outline = rect(56, 54, center: [4, -1], corner: 4) }
+  plate = extrude(plate_plan, 8)
+  // Flange bolted to the top bar's end face with two M5 T-nuts
+  sketch flange_plan on xy(-34) { f = rect(30, 8, center: [14, -24]) }
+  flange = extrude(flange_plan, 34)
+  flange_bolts = hole(flange.side(f.bottom), at: [[24, 0, -24], [4, 0, -24]], d: 5.5, depth: 8)
+  motor_screws = hole(plate.end, at: grid(center: [0, 0], count: [2, 2], step: [31, 31]), d: 3.4)
+  shaft_hole = hole(plate.end, at: [0, 0], d: 23)
+  // 42-48 NEMA 17 (the Plus's Y motor) under the plate
+  sketch motor_plan on xy { m = rect(42, 42, corner: 3) }
+  motor = extrude(motor_plan, 48, down: true)
+  color motor.sides "#3a3f47"
+  color motor.start "#3a3f47"
+  color motor.end "#3a3f47"
+  // Shaft and 20T GT2 pulley
+  sketch shaft_plan on xy { s = circle(d: 5) }
+  shaft = extrude(shaft_plan, pulley_z + 8)
+  sketch pulley_plan on xy(pulley_z) { p = circle(d: 13) }
+  pulley = extrude(pulley_plan, 8)
+  color pulley.sides "#c9ccd1"
+  color shaft.sides "#c9ccd1"
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

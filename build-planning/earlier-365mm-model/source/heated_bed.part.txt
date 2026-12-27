@@ -1,0 +1,21 @@
+partdown 2
+part "Heated bed with PEI sheet (stock)" {
+  material "6061-T6"
+  color "#2c3036"
+  bought
+  // rough: Plus bed plate outline; the print area is 320 x 320
+
+  // Stock levelling spacers and wheels, on the carrier's braces
+  sketch spacer_plan on xy { s = repeat(circle(d: 16), at: [[-150, -120], [150, -120], [-150, 120], [150, 120]]) }
+  spacers = extrude(spacer_plan, 25)
+  color spacers.sides "#d97757"
+  // Aluminium heated plate
+  sketch plate_plan on spacers.end { outline = rect(340, 340, corner: 4) }
+  plate = extrude(plate_plan, 8)
+  // Magnetic PEI spring-steel sheet
+  sketch sheet_plan on plate.end { outline = rect(336, 336, corner: 4) }
+  sheet = extrude(sheet_plan, 1)
+  color sheet.end "#b08a4e"
+  color sheet.sides "#b08a4e"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

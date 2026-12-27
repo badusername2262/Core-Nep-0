@@ -1,0 +1,14 @@
+partdown 2
+part "Stock touchscreen on bracket" {
+  material "ABS"
+  color "#25282d"
+  bought
+  sketch bracket_plan on xy { b = rect(30, 20) }
+  bracket = extrude(bracket_plan, 30)
+  sketch body_plan on xz(-4) { body = rect(112, 74, center: [0, 62]) }
+  body = extrude(body_plan, 16)
+  sketch glass_plan on body.end { g = rect(96, 60, center: [0, 62]) }
+  glass = extrude(glass_plan, 0.6)
+  color glass.end "#3d6fb8"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

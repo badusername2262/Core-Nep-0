@@ -1,0 +1,19 @@
+partdown 2
+part "4040 aluminium extrusion" {
+  material "6063-T5" (density: 0.0027 g/mm3)
+  color "#2c3036"
+  param length: length = 485 in 50..1500 "Length"
+
+  // 40 x 40 profile, two slots per face and a central bore (stock Neptune base profile)
+  sketch section on xy {
+    body = rect(40, 40)
+    slots = rect(6.2, 6, center: [10, 17]) + rect(6.2, 6, center: [-10, 17]) + rect(6.2, 6, center: [10, -17]) + rect(6.2, 6, center: [-10, -17]) + rect(6, 6.2, center: [17, 10]) + rect(6, 6.2, center: [17, -10]) + rect(6, 6.2, center: [-17, 10]) + rect(6, 6.2, center: [-17, -10])
+    bore = circle(d: 8)
+    outline = body - slots - bore
+  }
+  bar = extrude(section, length)
+  made by saw then drill
+  designation "4040 extrusion, {length} mm"
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,20 @@
+partdown 2
+part "2020 aluminium extrusion" {
+  material "6063-T5" (density: 0.0027 g/mm3)
+  color "#b9bec6"
+  param length: length = 460 in 50..1500 "Length"
+
+  // Standard 20 x 20 profile with a 6 mm slot on each face and a central bore for end tapping
+  sketch section on xy {
+    body = rect(20, 20)
+    slots = rect(6.2, 6, center: [0, 7]) + rect(6.2, 6, center: [0, -7]) + rect(6, 6.2, center: [7, 0]) + rect(6, 6.2, center: [-7, 0])
+    bore = circle(d: 4.2)
+    outline = body - slots - bore
+  }
+  bar = extrude(section, length)
+  made by saw then drill
+  or made by saw then thread
+  designation "2020 V-slot or T-slot extrusion, {length} mm"
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

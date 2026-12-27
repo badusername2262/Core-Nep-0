@@ -1,0 +1,40 @@
+partdown 2
+part "X-end block" {
+  material "PETG"
+  color "#e8622c"
+  made by print
+  or made by print(process: "SLS"), material "PA12"
+  or made by machine, material "6061-T6"
+  // Origin is the top centre of the Y carriage. The beam comes in from -x.
+
+  // Main body, bolted to the MGN12H carriage below with four M3 screws
+  sketch body_plan on xy { outline = rect(28, 50, center: [4, 0], corner: 3) }
+  body = extrude(body_plan, 44)
+  // Socket that takes the 2020 beam end
+  sketch socket_plan on body.side(outline.left) { socket = rect(20.4, 20.4, center: [0, 20]) }
+  socket = cut(socket_plan, depth: 12)
+  carriage_screws = hole(body.end, at: grid(center: [0, 0], count: [2, 2], step: [20, 20]), d: 3.4, counterbore_d: 6, counterbore_depth: 30)
+  // Upper and lower plates for the two gantry idler stacks
+  sketch plates_plan on xy {
+    lower = rect(18, 64, center: [-19, 0], corner: 3)
+  }
+  lower_plate = extrude(plates_plan, 5)
+  sketch upper_plan on xy(39) { upper = rect(18, 64, center: [-19, 0], corner: 3) }
+  upper_plate = extrude(upper_plan, 5)
+  // Belt idlers: A runs on the lower level, B on the upper level
+  sketch idler_lo_plan on xy(8) { lo = repeat(circle(d: 18), at: [[-18, 22], [-18, -22]]) }
+  idlers_lo = extrude(idler_lo_plan, 8)
+  sketch idler_hi_plan on xy(24) { hi = repeat(circle(d: 18), at: [[-18, 22], [-18, -22]]) }
+  idlers_hi = extrude(idler_hi_plan, 8)
+  sketch bolt_plan on xy(5) { bolts = repeat(circle(d: 5), at: [[-18, 22], [-18, -22]]) }
+  bolts = extrude(bolt_plan, 34)
+  color idlers_lo.sides "#8c939c"
+  color idlers_hi.sides "#8c939c"
+  color bolts.sides "#8c939c"
+  // Belt clamp slots on the inner face
+  sketch clamp_plan on body.end { clamp = rect(8, 30, center: [14, 0]) }
+  clamp = cut(clamp_plan, depth: 4)
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame carriage_seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

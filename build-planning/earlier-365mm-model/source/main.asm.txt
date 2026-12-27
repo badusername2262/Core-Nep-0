@@ -1,0 +1,138 @@
+partdown 2
+assembly "Core Nep 0: 2x Neptune 4 Plus CoreXY cube" {
+  // Frame from the "Core Nep 0" design, with his measured lengths:
+  // 4040 base 485 (x4), 2040 Z legs 557 (x4), 2040 Y profiles cut 495 -> 485 (x4).
+  // The CoreXY gantry sits on top of the cube; the stock Neptune Z (4 screws, 4 carriages) lifts the bed.
+  // rough: positions of the Z screws relative to the legs are from our tape measure (about 18-24 mm)
+
+  // ---- Base square: the four 4040 base profiles from both printers ----
+  use base_front = part("extrusion_4040.part", length: 485)
+  use base_rear = part("extrusion_4040.part", length: 485)
+  use base_left = part("extrusion_4040.part", length: 485)
+  use base_right = part("extrusion_4040.part", length: 485)
+  frame at_bf = place(origin: [-242.5, -242, 20], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_bb = place(origin: [-242.5, 242, 20], z: [1, 0, 0], x: [0, 1, 0])
+  frame at_bl = place(origin: [-262.5, -242.5, 20], z: [0, 1, 0], x: [1, 0, 0])
+  frame at_br = place(origin: [262.5, -242.5, 20], z: [0, 1, 0], x: [1, 0, 0])
+  joint j_bf = fixed(at_bf, base_front.origin, same_way: true)
+  joint j_bb = fixed(at_bb, base_rear.origin, same_way: true)
+  joint j_bl = fixed(at_bl, base_left.origin, same_way: true)
+  joint j_br = fixed(at_br, base_right.origin, same_way: true)
+
+  // ---- Corner posts: the four stock 2040 Z uprights, 40 across X ----
+  use leg_lf = part("extrusion_2040.part", length: 557)
+  use leg_lr = part("extrusion_2040.part", length: 557)
+  use leg_rf = part("extrusion_2040.part", length: 557)
+  use leg_rr = part("extrusion_2040.part", length: 557)
+  frame at_lf = place(origin: [-262.5, -252.5, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame at_lr = place(origin: [-262.5, 252.5, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame at_rf = place(origin: [262.5, -252.5, 0], z: [0, 0, 1], x: [0, 1, 0])
+  frame at_rr = place(origin: [262.5, 252.5, 0], z: [0, 0, 1], x: [0, 1, 0])
+  joint j_lf = fixed(at_lf, leg_lf.origin, same_way: true)
+  joint j_lr = fixed(at_lr, leg_lr.origin, same_way: true)
+  joint j_rf = fixed(at_rf, leg_rf.origin, same_way: true)
+  joint j_rr = fixed(at_rr, leg_rr.origin, same_way: true)
+
+  // ---- Top square: the four 2040 Y profiles, cut to 485 ----
+  // Sides lie flat under the cap rails; front and rear lie flat so the Z carriages can rise under them
+  use top_l = part("extrusion_2040.part", length: 485)
+  use top_r = part("extrusion_2040.part", length: 485)
+  use top_f = part("extrusion_2040.part", length: 485)
+  use top_b = part("extrusion_2040.part", length: 485)
+  frame at_tl = place(origin: [-262.5, -242.5, 547], z: [0, 1, 0], x: [0, 0, 1])
+  frame at_tr = place(origin: [262.5, -242.5, 547], z: [0, 1, 0], x: [0, 0, 1])
+  frame at_tf = place(origin: [-242.5, -242.5, 547], z: [1, 0, 0], x: [0, 0, 1])
+  frame at_tb = place(origin: [-242.5, 242.5, 547], z: [1, 0, 0], x: [0, 0, 1])
+  // why: two spare CR-X 2040s (560 cut to 525) stand on edge across the leg tops and lift the gantry 40 mm
+  use cap_l = part("extrusion_2040.part", length: 525)
+  use cap_r = part("extrusion_2040.part", length: 525)
+  frame at_cl = place(origin: [-262.5, -262.5, 577], z: [0, 1, 0], x: [1, 0, 0])
+  frame at_cr = place(origin: [262.5, -262.5, 577], z: [0, 1, 0], x: [1, 0, 0])
+  joint j_cl = fixed(at_cl, cap_l.origin, same_way: true)
+  joint j_cr = fixed(at_cr, cap_r.origin, same_way: true)
+  joint j_tl = fixed(at_tl, top_l.origin, same_way: true)
+  joint j_tr = fixed(at_tr, top_r.origin, same_way: true)
+  joint j_tf = fixed(at_tf, top_f.origin, same_way: true)
+  joint j_tb = fixed(at_tb, top_b.origin, same_way: true)
+
+  // ---- Z: four stock motors and lead screws (cut to 431 to clear the top square) ----
+  use zd_lf = part("zdrive.part", screw_len: 431)
+  use zd_lr = part("zdrive.part", screw_len: 431)
+  use zd_rf = part("zdrive.part", screw_len: 431)
+  use zd_rr = part("zdrive.part", screw_len: 431)
+  frame at_zlf = place(origin: [-262.5, -217, 40], z: [0, 0, 1], x: [1, 0, 0])
+  frame at_zlr = place(origin: [-262.5, 217, 40], z: [0, 0, 1], x: [1, 0, 0])
+  frame at_zrf = place(origin: [262.5, -217, 40], z: [0, 0, 1], x: [1, 0, 0])
+  frame at_zrr = place(origin: [262.5, 217, 40], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_zlf = fixed(at_zlf, zd_lf.origin, same_way: true)
+  joint j_zlr = fixed(at_zlr, zd_lr.origin, same_way: true)
+  joint j_zrf = fixed(at_zrf, zd_rf.origin, same_way: true)
+  joint j_zrr = fixed(at_zrr, zd_rr.origin, same_way: true)
+
+  // Bed carrier turned 90 degrees so it hangs between the front and rear Z carriages
+  use carrier = part("bed_carrier.part")
+  frame z_axis = place(origin: [0, 0, 470], z: [0, 0, 1], x: [0, 1, 0])
+  joint bed_z = prismatic(z_axis, carrier.origin, same_way: true, limit: -365..0, at: -160)
+
+  use zc_rr = part("z_carriage.part")
+  use zc_rf = part("z_carriage.part")
+  use zc_lr = part("z_carriage.part")
+  use zc_lf = part("z_carriage.part")
+  joint j_zc_rr = fixed(carrier.seat_rr, zc_rr.carrier_seat)
+  joint j_zc_rf = fixed(carrier.seat_fr, zc_rf.carrier_seat)
+  joint j_zc_lr = fixed(carrier.seat_rl, zc_lr.carrier_seat)
+  joint j_zc_lf = fixed(carrier.seat_fl, zc_lf.carrier_seat)
+
+  use bed = part("heated_bed.part")
+  joint j_bed = fixed(carrier.bed_seat, bed.origin, same_way: true)
+
+  // ---- CoreXY gantry on top of the cube ----
+  use rail_l = part("mgn12_rail.part", length: 485)
+  use rail_r = part("mgn12_rail.part", length: 485)
+  frame at_rail_l = place(origin: [-262.5, 0, 597], z: [0, 0, 1], x: [1, 0, 0])
+  frame at_rail_r = place(origin: [262.5, 0, 597], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_rail_l = fixed(at_rail_l, rail_l.origin, same_way: true)
+  joint j_rail_r = fixed(at_rail_r, rail_r.origin, same_way: true)
+
+  use beam = part("x_beam.part", beam_len: 529, rail_len: 460)
+  frame y_axis = place(origin: [0, 0, 630], z: [0, 1, 0], x: [1, 0, 0])
+  joint gantry_y = prismatic(y_axis, beam.origin, same_way: true, limit: -116..204, at: 40)
+
+  use xend_r = part("x_end.part")
+  use xend_l = part("x_end.part")
+  joint j_xend_r = fixed(beam.end_r, xend_r.origin)
+  joint j_xend_l = fixed(beam.end_l, xend_l.origin)
+  use ycar_r = part("mgn12h_carriage.part")
+  use ycar_l = part("mgn12h_carriage.part")
+  joint j_ycar_r = fixed(xend_r.carriage_seat, ycar_r.origin)
+  joint j_ycar_l = fixed(xend_l.carriage_seat, ycar_l.origin)
+
+  use head = part("toolhead.part")
+  joint head_x = prismatic(beam.slide, head.mount, same_way: true, limit: -175..175, at: 40)
+
+  // A and B motors (the two matched 42-48 Y motors) behind the rear corners, idlers in front
+  use motor_b = part("motor_ab.part", pulley_z: 43)
+  use motor_a = part("motor_ab.part", pulley_z: 27, mirror: yz)
+  frame at_mb = place(origin: [248.5, 292, 591], z: [0, 0, 1], x: [1, 0, 0])
+  frame at_ma = place(origin: [-248.5, 290, 591], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_mb = fixed(at_mb, motor_b.origin, same_way: true)
+  joint j_ma = fixed(at_ma, motor_a.origin, same_way: true)
+  use idler_r = part("idler_front.part")
+  use idler_l = part("idler_front.part", mirror: yz)
+  frame at_ir = place(origin: [248.5, -292, 591], z: [0, 0, 1], x: [1, 0, 0])
+  frame at_il = place(origin: [-248.5, -290, 591], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_ir = fixed(at_ir, idler_r.origin, same_way: true)
+  joint j_il = fixed(at_il, idler_l.origin, same_way: true)
+
+  // ---- Electronics and screen ----
+  use ebox = part("electronics_box.part")
+  frame at_ebox = place(origin: [0, 270, 112], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_ebox = fixed(at_ebox, ebox.origin, same_way: true)
+  use screen = part("screen.part")
+  frame at_screen = place(origin: [190, -300, 30], z: [0, 0, 1], x: [1, 0, 0])
+  joint j_screen = fixed(at_screen, screen.origin, same_way: true)
+
+  pose top_of_print = [bed_z: 0, gantry_y: 40, head_x: 0]
+  pose bed_down = [bed_z: -365, gantry_y: 40, head_x: 0]
+  check no_collisions(sweep: [])
+}

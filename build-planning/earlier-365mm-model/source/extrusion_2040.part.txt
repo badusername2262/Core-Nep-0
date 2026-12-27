@@ -1,0 +1,20 @@
+partdown 2
+part "2040 aluminium extrusion" {
+  material "6063-T5" (density: 0.0027 g/mm3)
+  color "#b9bec6"
+  param length: length = 560 in 50..1500 "Length"
+
+  // 20 x 40 profile: two slots on each long face, one on each short face, two bores
+  sketch section on xy {
+    body = rect(20, 40)
+    long_slots = rect(6, 6.2, center: [7, 10]) + rect(6, 6.2, center: [7, -10]) + rect(6, 6.2, center: [-7, 10]) + rect(6, 6.2, center: [-7, -10])
+    end_slots = rect(6.2, 6, center: [0, 17]) + rect(6.2, 6, center: [0, -17])
+    bores = circle(d: 4.2, center: [0, 10]) + circle(d: 4.2, center: [0, -10])
+    outline = body - long_slots - end_slots - bores
+  }
+  bar = extrude(section, length)
+  made by saw then drill
+  designation "2040 extrusion, {length} mm"
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

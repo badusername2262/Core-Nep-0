@@ -1,0 +1,24 @@
+partdown 2
+part "Z carriage (stock, re-used)" {
+  material "6061-T6"
+  color "#3a3f47"
+  bought
+  // Origin is on the lead screw axis at the plate's bottom. The upright is at +x.
+  // rough: stock plate shape simplified to a flat plate with four V-wheels
+
+  // Plate that sits against the inner face of the upright
+  sketch plate_plan on yz(18) { outline = rect(80, 90, center: [0, 45]) }
+  plate = extrude(plate_plan, 7)
+  // Nut arm reaching from the plate to the lead screw, with the brass T8 nut
+  sketch arm_plan on xy(25) { arm = rect(29, 30, center: [5.5, 0]) }
+  arm = extrude(arm_plan, 40)
+  screw_bore = hole(arm.end, at: [0, 0], d: 10)
+  // Four V-wheels on axles, riding the front and back faces of the 2040 upright
+  sketch wheel_plan on yz(30) { wheels = repeat(circle(d: 24), at: [[-32, 18], [32, 18], [-32, 72], [32, 72]]) }
+  wheels = extrude(wheel_plan, 10)
+  sketch axle_plan on yz(25) { axles = repeat(circle(d: 5), at: [[-32, 18], [32, 18], [-32, 72], [32, 72]]) }
+  axles = extrude(axle_plan, 6)
+  color wheels.sides "#1d1f23"
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame carrier_seat = place(origin: [-9, 0, 25], z: [-1, 0, 0], x: [0, 1, 0])
+}
