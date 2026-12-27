@@ -1,0 +1,44 @@
+partdown 2
+part "Stock Neptune 4 toolhead on X carriage" {
+  material "PA12"
+  color "#25282d"
+  bought
+  mass 650 g
+  // rough: outline of the stock head (hotend, extruder, fans, probe); measure it for the adapter
+  // Origin is the X rail's front face at the beam's height. The head hangs toward -Y.
+
+  // MGN12H carriage on the X rail
+  sketch car_plan on xz { outline = rect(45, 27) }
+  carriage = extrude(car_plan, 8)
+  color carriage.sides "#8c939c"
+  // Printed adapter plate (Hephaestus-style) between carriage and head
+  sketch adapter_plan on carriage.end { outline = rect(64, 60, corner: 4) }
+  adapter = extrude(adapter_plan, 6)
+  color adapter.sides "#e8622c"
+  color adapter.end "#e8622c"
+  // Head body: extruder on top, hotend and fan shroud below
+  sketch head_plan on adapter.end at [0, 0, -34] { outline = rect(70, 108, corner: 6) }
+  head = extrude(head_plan, 60)
+  // Front fan opening and side part-cooling ducts
+  sketch fan_plan on head.end at [0, 0, -40] { fan = circle(d: 40) }
+  fan = cut(fan_plan, depth: 3)
+  sketch duct_plan on xy(-92) { ducts = rect(18, 30, center: [-38, -44]) + rect(18, 30, center: [38, -44]) }
+  ducts = extrude(duct_plan, 30)
+  // Heater block and nozzle
+  sketch block_plan on xy(-100) { blk = rect(20, 20, center: [0, -44]) }
+  heater = extrude(block_plan, 12)
+  color heater.sides "#c9ccd1"
+  sketch nozzle_plan on xy(-103) { tip = circle(d: 7, center: [0, -44]) }
+  nozzle = extrude(nozzle_plan, 3)
+  color nozzle.sides "#c2a14a"
+  // Probe beside the nozzle
+  sketch probe_plan on xy(-95) { p = circle(d: 12, center: [30, -20]) }
+  probe = extrude(probe_plan, 25)
+  // Extruder motor on top
+  sketch ext_plan on xy(20) { m = rect(42, 42, center: [0, -40]) }
+  extruder = extrude(ext_plan, 24)
+  color extruder.sides "#3a3f47"
+
+  frame mount = place(origin: [0, 0, 0], z: [1, 0, 0], x: [0, -1, 0])
+  frame nozzle_tip = place(origin: [0, -44, -103], z: [0, 0, -1], x: [1, 0, 0])
+}

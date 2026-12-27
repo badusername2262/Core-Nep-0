@@ -1,0 +1,36 @@
+partdown 2
+part "Bed carrier frame" {
+  material "6063-T5" (density: 0.0027 g/mm3)
+  color "#b9bec6"
+  // why: built from printer B's base rails, cut down, so it costs nothing
+  param rail_len: length = 530 in 380..600 "Side rail length"
+  param span: length = 376 in 330..420 "Outside width between rail inner faces"
+
+  // Two 2040 side rails, on edge, bolted to the four Z carriages
+  sketch rail_plan on xy {
+    left = rect(20, rail_len, center: [-span / 2 - 10, 0])
+    right = rect(20, rail_len, center: [span / 2 + 10, 0])
+  }
+  rails = extrude(rail_plan, 40)
+  // Two 2020 cross braces, flush with the bottom of the rails so the bed sits 20 mm lower, that keep the carrier square and carry the bed
+  sketch brace_plan on xy(0) {
+    front = rect(span + 2, 20, center: [0, -120])
+    rear = rect(span + 2, 20, center: [0, 120])
+  }
+  braces = extrude(brace_plan, 20)
+  // Corner brackets where braces meet rails
+  sketch gusset_plan on braces.end {
+    g = repeat(rect(20, 30), at: [[-span / 2 + 12, -120], [span / 2 - 12, -120], [-span / 2 + 12, 120], [span / 2 - 12, 120]])
+  }
+  gussets = extrude(gusset_plan, 3)
+  color gussets.sides "#2c3036"
+  made by saw then drill
+  or made by saw then thread
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame bed_seat = place(origin: [0, 0, 23], z: [0, 0, 1], x: [1, 0, 0])
+  frame seat_rr = place(origin: [span / 2 + 20, 262.5, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame seat_fr = place(origin: [span / 2 + 20, -262.5, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame seat_rl = place(origin: [-span / 2 - 20, 262.5, 0], z: [-1, 0, 0], x: [0, -1, 0])
+  frame seat_fl = place(origin: [-span / 2 - 20, -262.5, 0], z: [-1, 0, 0], x: [0, -1, 0])
+}

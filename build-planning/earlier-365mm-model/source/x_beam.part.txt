@@ -1,0 +1,25 @@
+partdown 2
+part "X beam with rail" {
+  material "6063-T5" (density: 0.0027 g/mm3)
+  color "#b9bec6"
+  // Origin is the beam's centre. The rail is on the front face.
+  param beam_len: length = 494 in 380..560 "Beam length"
+  param rail_len: length = 420 in 300..520 "X rail length"
+
+  // 2020 beam spanning the two X-end blocks
+  sketch beam_plan on yz(-beam_len / 2) { outline = rect(20, 20) - rect(6.2, 6, center: [0, 7]) - rect(6.2, 6, center: [0, -7]) - rect(6, 6.2, center: [7, 0]) - circle(d: 4.2) }
+  beam = extrude(beam_plan, beam_len)
+  // MGN12 rail bolted to the front face
+  sketch rail_plan on yz(-rail_len / 2) { rail = rect(8, 12, center: [-14, 0]) }
+  rail = extrude(rail_plan, rail_len)
+  color rail.sides "#c9ccd1"
+  color rail.start "#c9ccd1"
+  color rail.end "#c9ccd1"
+  made by saw then drill
+  designation "2020 extrusion + MGN12 rail"
+
+  frame origin = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+  frame slide = place(origin: [0, -18, 0], z: [1, 0, 0], x: [0, -1, 0])
+  frame end_r = place(origin: [beam_len / 2 - 2, 0, -20], z: [0, 0, -1], x: [1, 0, 0])
+  frame end_l = place(origin: [-beam_len / 2 + 2, 0, -20], z: [0, 0, -1], x: [-1, 0, 0])
+}

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neptune 4 Plus CoreXY build plan</title>
+<meta name="claude:search" content="A build plan and step-by-step guide for turning two Elegoo Neptune 4 Plus 3D printers into one CoreXY printer. It shows a 3D line drawing of the finished frame, a top-down belt routing diagram, a wiring map, Klipper config changes and a tickable checklist of build steps in nine phases. Similar to a Duender or Voron-style conversion guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f6f6f7,#1d1e21);--ink:light-dark(#141517,#e9eaec);--mute:light-dark(#555a62,#a3a7ae);--line:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--b:light-dark(#1d63d8,#5b9bff);--frame:light-dark(#2b2f36,#c9ccd1);--bed:light-dark(#c4a56b,#b39255)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-family:'Geist Mono',ui-monospace,monospace;font-size:.92em}html{scroll-padding-top:72px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:28px 0 8px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 12px;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 6px}
+p{max-width:70ch}
+.lead{font-size:18px;color:var(--mute);margin:0 0 18px}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 8px}
+.figs div{font-size:14px;color:var(--mute)}.figs b{display:block;font-size:26px;color:var(--ink);font-weight:600;line-height:1.1}
+.hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start;padding:10px 0 30px}.hero .wide{grid-column:1/-1}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--card);border-radius:14px;padding:14px}
+.pane h3{font-size:15px;font-weight:600;margin:2px 4px 6px}
+.pane p{font-size:14px;color:var(--mute);margin:6px 4px 2px}
+svg{display:block;width:100%;height:auto}#iso{max-width:880px;margin:0 auto}
+svg text{font:500 12px Geist,system-ui,sans-serif;fill:var(--ink)}
+svg .m{fill:var(--mute);font-weight:400}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:6px 0;white-space:nowrap}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:8px}
+nav a:hover,nav a:focus-visible{background:var(--card);outline:2px solid var(--acc)}
+@media(max-width:900px){nav{position:static}}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.prog{display:flex;align-items:center;gap:14px;margin:4px 0 18px;font-size:14px;color:var(--mute)}
+.bar{flex:1;height:8px;background:var(--card);border-radius:4px;overflow:hidden;max-width:420px}.bar i{display:block;height:100%;background:var(--acc);width:0}
+.phase{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:8px 28px;padding:22px 0;border-top:1px solid var(--line)}
+.phase:first-of-type{border-top:0}
+@media(max-width:760px){.phase{grid-template-columns:minmax(0,1fr)}}
+.phase .n{font-size:14px;color:var(--acc);font-weight:600}
+.phase h3{font-size:22px;line-height:1.15;margin:2px 0 6px}
+.phase .why{font-size:14px;color:var(--mute);margin:0}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;margin:0 0 6px}
+ol.steps label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:10px;cursor:pointer;min-height:44px}
+ol.steps label:hover{background:var(--card)}
+ol.steps input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--acc)}
+ol.steps input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+ol.steps span::before{content:counter(s) ". ";font-weight:600}
+ol.steps input:checked+span{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--acc)}
+.tip{display:block;font-size:14px;color:var(--mute);margin-top:2px;text-decoration:none}
+.warn{border-left:3px solid var(--acc);padding:8px 14px;background:var(--card);border-radius:0 10px 10px 0;font-size:15px;max-width:70ch;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.codebox{position:relative}
+pre{background:var(--card);padding:16px;border-radius:12px;font:13.5px/1.5 'Geist Mono',ui-monospace,monospace;margin:0}
+button{font:inherit;font-size:14px;padding:10px 16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc)}
+.codebox button{position:absolute;top:8px;right:8px}
+a{color:var(--b)}
+footer{padding:28px 0 60px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="w">
+<header>
+<h1>Two Neptune 4 Plus printers, one CoreXY</h1>
+<p class="lead">The two gantry frames become the side walls, four stock Z screws lift the bed, and a new belt-driven gantry runs across the top. It's the layout another builder made from two Neptune 4 Max printers, scaled down to the Plus.</p>
+<div class="figs">
+<div><b>≈ 320 × 320 × 380 mm</b>build volume</div>
+<div><b>US$200–350</b>bought parts, plus about 2 kg filament</div>
+<div><b>9 phases, 55 steps</b>tick them off below</div>
+</div>
+</header>
+
+<div class="hero">
+<div class="pane wide">
+<h3>The finished machine</h3>
+<svg id="iso" viewBox="0 0 980 740" role="img" aria-label="3D line drawing of the CoreXY frame with labels"></svg>
+<p>Dark lines are donor parts. Orange marks parts you buy or print. Sizes are estimates, so measure your printers first.</p>
+</div>
+<div class="pane">
+<h3>Belt paths from above</h3>
+<svg id="top" viewBox="0 0 440 470" role="img" aria-label="Top view of the two CoreXY belt loops"></svg>
+<p>The two belts sit on different heights so they never touch. Each one runs the full length of one side, which keeps its length constant as the gantry moves.</p>
+</div>
+<div class="pane">
+<h3>How the motion works</h3>
+<p>Both motors sit at the back and never move. Turn them the same way and the head moves left or right. Turn them opposite ways and the whole gantry moves front to back.</p>
+<p>The bed only moves down, one layer at a time, lifted by the four stock lead screws. Each side keeps its stock sync belt, so the left pair and right pair each move as one. Klipper levels left against right with Z tilt.</p>
+<p>Nothing heavy flings back and forth any more, which is why CoreXY prints faster and cleaner than the stock bed slinger.</p>
+</div>
+</div>
+</div>
+
+<nav><div class="w scroll">
+<a href="#build">Build steps</a><a href="#parts">Where parts go</a><a href="#wiring">Wiring</a><a href="#firmware">Firmware</a><a href="#checks">Fault finding</a><a href="#refs">References</a>
+</div></nav>
+
+<div class="w">
+<section id="build">
+<h2>Build steps</h2>
+<p>Do the phases in order. Ticks save in this browser only, so each of you can track your own progress.</p>
+<div class="prog"><div class="bar"><i id="pbar"></i></div><span id="ptxt">0 of 0 done</span><button id="reset" type="button">Clear ticks</button></div>
+<div id="phases"></div>
+</section>
+
+<section id="parts">
+<h2>Where each donor part goes</h2>
+<p>Printer A gives the base and the left wall. Printer B gives the right wall, extra extrusion and a full set of spares.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>Printer A</th><th>Printer B</th><th>Job in the CoreXY</th></tr></thead>
+<tbody id="ptab"></tbody></table></div>
+</section>
+
+<section id="wiring">
+<h2>Wiring map on one ZNP-K1 board</h2>
+<p>Run everything from printer A's board. Keep printer B's board as a spare.</p>
+<div class="two">
+<div class="scroll"><table class="stack">
+<thead><tr><th>Board port</th><th>Connects to</th><th>Note</th></tr></thead>
+<tbody id="wtab"></tbody></table></div>
+<div>
+<div class="warn">The second Z pair needs a TMC2209 driver in the E1 socket, set to UART mode. Check the E1 jumper and pins in the OpenNept4une docs before powering on.</div>
+<div class="warn">Turn the power off before you plug or unplug a stepper motor. Hot-plugging can kill a driver.</div>
+</div>
+</div>
+</section>
+
+<section id="firmware">
+<h2>Klipper changes</h2>
+<p>Start from your current Neptune 4 Plus printer.cfg (stock or OpenNept4une) and change only these sections. Copy the pin names from your own file. The numbers are starting points to tune.</p>
+<div class="codebox"><button id="copy" type="button">Copy</button>
+<pre id="cfg"><code>[printer]
+kinematics: corexy          # was cartesian
+max_velocity: 300
+max_accel: 5000             # raise after input shaper tuning
+max_z_velocity: 10
+
+[stepper_x]                 # motor A, rear left
+rotation_distance: 40       # GT2 belt, 20T pulley
+position_min: 0
+position_endstop: 0         # set to your homing side
+position_max: 320           # measure real travel, then set
+
+[stepper_y]                 # motor B, rear right
+rotation_distance: 40
+position_endstop: 320
+position_max: 320
+
+[stepper_z]                 # left pair, stock Z port
+# keep stock pins and rotation_distance
+
+[stepper_z1]                # right pair, E1 port
+step_pin: ...               # copy the E1 pins from your cfg
+dir_pin: ...
+enable_pin: ...
+microsteps: 16
+rotation_distance: 8        # same as [stepper_z]
+
+[tmc2209 stepper_z1]
+uart_pin: ...               # E1 driver UART pin
+run_current: 0.8
+
+[z_tilt]
+z_positions: -30, 160       # left screw pair centre
+             350, 160       # right screw pair centre
+points: 30, 160
+        290, 160
+speed: 150
+horizontal_move_z: 10
+retries: 5
+retry_tolerance: 0.02</code></pre></div>
+<p>Then run, in this order: <code>G28</code>, <code>Z_TILT_ADJUST</code>, Z offset, <code>BED_MESH_CALIBRATE</code>, <code>SHAPER_CALIBRATE</code> and <code>PID_CALIBRATE</code> for the hotend and bed. Add <code>Z_TILT_ADJUST</code> to your start G-code.</p>
+</section>
+
+<section id="checks">
+<h2>Fault finding on first power-up</h2>
+<p>Test each motor with small moves, from the middle of the bed, with a hand near the power switch.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>What you see</th><th>Cause</th><th>Fix</th></tr></thead>
+<tbody id="ftab"></tbody></table></div>
+</section>
+
+<section id="refs">
+<h2>References</h2>
+<ul>
+<li><a href="https://github.com/AL-ExtremeError/Hephaestus.github.io">Hephaestus</a>, a documented Neptune 4 Max CoreXY with STLs and a working printer.cfg.</li>
+<li><a href="https://github.com/OpenNeptune3D/OpenNept4une">OpenNept4une</a>, the community Klipper image for the Neptune 4 series.</li>
+</ul>
+</section>
+</div>
+<footer><div class="w">Plan drawn 17 Dec 2026. The frame sizes are estimates until you measure your donor extrusions.</div></footer>
+
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 3D line drawing ---------- */
+const D=520,s=.55,ox=490,oy=430;
+const P=(x,y,z)=>{const yy=D-y;return[ox+(x-yy)*.866*s,oy+((x+yy)*.5-z)*s]};
+const L=(a,b,cls)=>{const p=P(...a),q=P(...b);return`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" class="${cls}"/>`};
+const poly=(pts,cls)=>`<polygon points="${pts.map(p=>P(...p).map(v=>v.toFixed(1)).join(',')).join(' ')}" class="${cls}"/>`;
+const box=(x0,y0,z0,x1,y1,z1,cls)=>{const c=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]];return[poly([c[4],c[5],c[6],c[7]],cls),poly([c[0],c[1],c[5],c[4]],cls),poly([c[1],c[2],c[6],c[5]],cls)].join('')};
+const T=(x,y,z,t,dx=0,dy=0,anchor='start')=>{const p=P(x,y,z);return`<text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]+dy).toFixed(1)}" text-anchor="${anchor}">${esc(t)}</text>`};
+const lead=(x,y,z,lx,ly)=>{const p=P(x,y,z);return`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${lx}" y2="${ly}" class="ld"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" class="dot"/>`};
+let g='';
+g+=`<style>.fr{stroke:var(--frame);stroke-width:5;stroke-linecap:round}.nw{stroke:var(--acc);stroke-width:5;stroke-linecap:round}.sc{stroke:var(--mute);stroke-width:2;stroke-dasharray:4 3}.br{stroke:var(--frame);stroke-width:2}.bs{fill:var(--frame);fill-opacity:.12;stroke:var(--frame);stroke-width:1.5}.bd{fill:var(--bed);fill-opacity:.85;stroke:var(--frame);stroke-width:1.5}.mt{fill:var(--frame);stroke:var(--bg);stroke-width:1}.th{fill:var(--acc);stroke:var(--frame);stroke-width:1}.ld{stroke:var(--mute);stroke-width:1}.dot{fill:var(--ink)}.zc{fill:var(--frame)}</style>`;
+// base plate
+g+=box(0,0,0,530,520,60,'bs');
+// uprights (donor)
+const ux=[25,505],uy=[45,475];
+// back uprights first
+for(const x of ux)g+=L([x,uy[1],60],[x,uy[1],700],'fr');
+// Z screws
+for(const x of[55,475])for(const y of[75,445])g+=L([x,y,60],[x,y,640],'sc');
+// diagonal braces (stock stabiliser rods)
+g+=L([25,475,690],[25,300,60],'br')+L([505,475,690],[505,300,60],'br');
+// bed carrier + bed
+g+=L([45,75,370],[45,445,370],'nw')+L([485,75,370],[485,445,370],'nw');
+g+=L([45,260,370],[485,260,370],'nw');
+g+=box(95,100,372,435,420,380,'bd');
+// Z carriages
+for(const x of[25,505])for(const y of uy)g+=box(x-12,y-12,352,x+12,y+12,388,'zc');
+// top: side bars (donor top bars), front/back crossbars (new)
+for(const x of ux)g+=L([x,uy[0],700],[x,uy[1],700],'fr');
+g+=L([25,uy[1],700],[505,uy[1],700],'nw');
+g+=L([25,uy[0],700],[505,uy[0],700],'nw');
+// Y rails on top bars
+for(const x of ux)g+=L([x,uy[0]+15,712],[x,uy[1]-15,712],'nw');
+// X beam
+g+=L([25,250,722],[505,250,722],'nw');
+// toolhead
+g+=box(235,232,650,295,270,735,'th');
+// motors rear corners
+g+=box(10,480,705,48,518,748,'mt')+box(482,480,705,520,518,748,'mt');
+// front uprights last
+for(const x of ux)g+=L([x,uy[0],60],[x,uy[0],700],'fr');
+// labels with leaders
+const lab=[
+ [25,500,740,'L',60,'Motor A (donor Y motor)'],
+ [265,250,735,'L',130,'Stock toolhead'],
+ [25,45,500,'L',300,'Left wall = printer A gantry'],
+ [265,45,700,'L',420,'Front and back crossbars (new)'],
+ [505,500,740,'R',40,'Motor B (donor Y motor)'],
+ [505,350,712,'R',110,'Y rails on donor top bars'],
+ [400,250,722,'R',170,'X beam + rail (new)'],
+ [475,445,560,'R',250,'4 stock Z lead screws'],
+ [505,45,500,'R',330,'Right wall = printer B gantry'],
+ [260,260,380,'R',420,'Stock bed on new carrier'],
+ [505,45,370,'R',490,'Stock Z carriages ×4'],
+ [265,0,30,'R',690,'Printer A base']
+];
+for(const[x,y,z,side,ly,t]of lab){const w=Math.round(t.length*6.6);const ex=side=='L'?8+w:972-w;g+=lead(x,y,z,ex,ly+5);g+=`<line x1="${side=='L'?8:972-w}" y1="${ly+5}" x2="${side=='L'?8+w:972}" y2="${ly+5}" class="ld"/><text x="${side=='L'?8:972}" y="${ly}" text-anchor="${side=='L'?'start':'end'}">${esc(t)}</text>`}
+document.getElementById('iso').innerHTML=g;
+
+/* ---------- top view belts ---------- */
+const W=440,H=470,f=[40,40,400,430],gy=230,cx=220;
+const A='var(--acc)',B='var(--b)';
+const pathA=[[cx-14,gy-4],[70,gy-4],[70,70],[370,70],[370,400],[362,400],[362,gy-4],[cx+14,gy-4]];
+const pathB=[[cx+14,gy+4],[370-8,gy+4],[370-8,78],[78,78],[78,400],[70,400],[70,gy+4],[cx-14,gy+4]];
+const pl=(pts,c,w,dash='')=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+let t=`<rect x="${f[0]}" y="${f[1]}" width="${f[2]-f[0]}" height="${f[3]-f[1]}" fill="none" stroke="var(--frame)" stroke-width="10" rx="4"/>`;
+t+=`<text x="220" y="24" text-anchor="middle" class="m">BACK</text><text x="220" y="458" text-anchor="middle" class="m">FRONT</text>`;
+t+=`<line x1="40" y1="${gy}" x2="400" y2="${gy}" stroke="var(--frame)" stroke-width="12" stroke-opacity=".35"/>`;
+t+=pl(pathB,B,3.5,'7 4')+pl(pathA,A,3.5);
+// pulleys
+const pul=(x,y,r,fill,lbl,dx,dy,anc)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--frame)" stroke-width="2"/>`+(lbl?`<text x="${x+dx}" y="${y+dy}" text-anchor="${anc}">${lbl}</text>`:'');
+t+=`<rect x="44" y="44" width="56" height="56" rx="6" fill="var(--frame)"/><rect x="340" y="44" width="56" height="56" rx="6" fill="var(--frame)"/>`;
+t+=pul(70,70,9,'var(--bg)')+pul(370,70,9,'var(--bg)');
+t+=`<text x="108" y="64">Motor A</text><text x="332" y="64" text-anchor="end">Motor B</text>`;
+t+=pul(70,400,8,'var(--bg)','idler',14,22,'start')+pul(370,400,8,'var(--bg)','idler',-14,22,'end');
+t+=pul(70,gy,7,'var(--bg)')+pul(370,gy,7,'var(--bg)');
+t+=`<rect x="${cx-22}" y="${gy-20}" width="44" height="40" rx="6" fill="var(--acc)" stroke="var(--frame)" stroke-width="2"/><text x="${cx}" y="${gy+42}" text-anchor="middle">Toolhead</text>`;
+t+=`<text x="88" y="${gy-12}" class="m">gantry idlers</text>`;
+t+=`<g transform="translate(120,300)"><line x1="0" y1="0" x2="30" y2="0" stroke="${A}" stroke-width="3.5"/><text x="38" y="4">Belt A, upper level</text><line x1="0" y1="24" x2="30" y2="24" stroke="${B}" stroke-width="3.5" stroke-dasharray="7 4"/><text x="38" y="28">Belt B, lower level</text></g>`;
+document.getElementById('top').innerHTML=t;
+
+/* ---------- phases ---------- */
+const phases=[
+['Check and measure','Find out what your donor parts really are before you buy anything.',[
+ ['Print a test part on both printers so you know every motor, heater and fan works.','Swap any dead part for the other printer\'s spare now.'],
+ ['Back up printer.cfg from both printers (Fluidd or Mainsail, Configuration, download).',''],
+ ['Measure every extrusion on both machines: gantry uprights, gantry top bar, base rails.','Write the lengths on painter\'s tape stuck to each piece.'],
+ ['Check the gantry U-frame\'s inside width between the uprights is at least 440 mm.','That width becomes the Y depth: 320 mm bed + toolhead + rail ends.'],
+ ['Order the bought parts from the shopping list in the feasibility doc.','Rails and belts from AliExpress take two to three weeks, so order first.'],
+]],
+['Print the parts','Print in PETG or ASA at 4 walls and 40% infill. PLA creeps near the bed and motors.',[
+ ['Print 2 rear motor mounts and 2 front idler mounts.','Start from the Hephaestus STLs and resize them for 2040 and the Plus.'],
+ ['Print 2 X-beam end blocks with gantry idlers, sized for your rails.',''],
+ ['Print the toolhead adapter that bolts the stock head to the X carriage.','Hephaestus uses 3 M3 × 16 mm screws and 10 mm standoffs.'],
+ ['Print belt clamps, cable chain mounts and the electronics box.',''],
+ ['Press heat-set inserts into the printed parts.',''],
+]],
+['Strip both printers','Photograph everything first. You will want the pictures when wiring.',[
+ ['Label every cable at both ends with tape and a marker.',''],
+ ['Printer B: remove the whole gantry U-frame with its Z motors, screws, Z carriages and sync belt still attached.','Keeping the Z parts on the frame saves re-aligning them.'],
+ ['Printer B: remove the bed, bed carriage, Y rail and base extrusions. Keep its board, PSU and screen as spares.',''],
+ ['Printer A: remove the bed, bed carriage and the Y-axis rail from the base. Keep the base, board and PSU in place.',''],
+ ['Printer A: unbolt the gantry U-frame from the base, again with the Z parts still on it.',''],
+ ['Take the X beams off both gantries and keep both Y motors for A and B.','The Y motors are the slightly taller ones and are a matched pair.'],
+]],
+['Build the frame','Square is everything. A frame out by 1 mm turns into skewed prints.',[
+ ['Stand printer A\'s gantry on the left edge of the base, turned so its top bar runs front to back.','The uprights now become the front-left and rear-left corners.'],
+ ['Stand printer B\'s gantry on the right edge the same way.',''],
+ ['Bolt the uprights to the base with corner brackets, two per upright.',''],
+ ['Join the tops with new front and back 2040 crossbars.','Hephaestus used 32 brackets in total, so buy a big pack.'],
+ ['Check the diagonals across the top and across each side are equal within 1 mm.','Loosen, push, re-tighten. Use a tape measure corner to corner.'],
+ ['Fit the stock stabiliser rods as diagonal braces from top rear to the base.',''],
+]],
+['Z axis and bed','The bed is carried by the four stock Z carriages, one in each corner.',[
+ ['Check each lead screw spins freely and the sync belt on each side is tight.','Each side\'s belt keeps its front and rear screws together.'],
+ ['Run all four Z carriages to the same height, measured from the base.',''],
+ ['Build the bed carrier: two 2040 side rails (cut from printer B\'s base rails) and a cross brace.',''],
+ ['Bolt the carrier to the four Z carriages.','Shim with printed spacers until it sits flat and does not bind.'],
+ ['Mount the stock bed on the carrier with its stock brackets and levelling wheels, centred in the frame.',''],
+ ['Turn the screws by hand over the full height to check nothing binds.',''],
+]],
+['CoreXY gantry','Get the two belts equal and parallel and the rest is easy.',[
+ ['Fit an MGN12 rail on top of each side top bar, parallel within 0.1 mm.','Run a carriage end to end with the bolts loose, then tighten from the middle outwards.'],
+ ['Build the X beam: 2020 or the stock X 2040, with an MGN12 rail and the end blocks on the Y carriages.',''],
+ ['Mount motor A at the rear left and motor B at the rear right, with 20T pulleys.',''],
+ ['Fit the front idlers and the gantry idlers so both belt levels are flat.','Check the upper belt never rubs the lower one.'],
+ ['Route belt A (upper) and belt B (lower) as shown in the diagram and clamp them at the carriage.',''],
+ ['Tension both belts to the same pluck tone, about 110 Hz on a 400 mm span.','Use a phone tuner app. Uneven belts skew and skip.'],
+ ['Push the gantry to the front: both ends must touch the front stop together.','If not, move one belt a tooth at the clamp.'],
+]],
+['Toolhead and cables','Most first-print faults are cables pulled tight at the far corner.',[
+ ['Bolt the stock toolhead to the X carriage with the printed adapter.',''],
+ ['Check the stock ribbon cable reaches every corner. Extend it if not.','Extend with the same pin count and keep the order exactly.'],
+ ['Run the toolhead cable through a cable chain from the back.',''],
+ ['Fit X and Y endstops, or plan to use sensorless homing.','Physical switches are easier to get working first.'],
+ ['Re-route the bed heater and thermistor wires with strain relief.',''],
+]],
+['Electronics','One board runs the lot. Mount it at the back, away from the bed.',[
+ ['Mount the board, PSU and bed MOSFET board in the printed box at the back.',''],
+ ['Plug in the TMC2209 driver in E1, set to UART with the jumper.',''],
+ ['Wire the motors to the ports in the wiring map.',''],
+ ['Check the mains wiring and earth on the PSU and bed before switching on.','If you are not sure about mains, get it checked.'],
+ ['Power on with the belts off and check nothing smells or gets hot.',''],
+]],
+['Firmware and tuning','Do the moves slowly first. CoreXY goes the wrong way until it is set up.',[
+ ['Edit printer.cfg as in the Klipper section and restart.',''],
+ ['Jog X+10: the head must move right. Jog Y+10: it must move back.','If it is wrong, use the fault table below.'],
+ ['Home X and Y, then Z.',''],
+ ['Run Z_TILT_ADJUST, then set the Z offset.',''],
+ ['Run BED_MESH_CALIBRATE and SHAPER_CALIBRATE.','The stock toolhead has an accelerometer built in.'],
+ ['PID tune the hotend and bed.',''],
+ ['Print a first layer test, then a calibration cube at half speed.','Another builder ran the first full-height print at half speed.'],
+ ['Raise speed and acceleration in steps, checking belt tension after a few prints.',''],
+]],
+];
+let n=0;
+document.getElementById('phases').innerHTML=phases.map((p,i)=>`<div class="phase"><div><div class="n">Phase ${i+1}</div><h3>${esc(p[0])}</h3><p class="why">${esc(p[1])}</p></div><ol class="steps">${p[2].map((st,j)=>{const id=`s${i+1}-${j+1}`;n++;return`<li><label for="${id}"><input type="checkbox" id="${id}"><span>${esc(st[0])}${st[1]?`<small class="tip">${esc(st[1])}</small>`:''}</span></label></li>`}).join('')}</ol></div>`).join('');
+const boxes=[...document.querySelectorAll('#phases input')];
+const KEY='n4p-corexy-ticks';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+boxes.forEach(b=>b.checked=!!saved[b.id]);
+const upd=()=>{const d=boxes.filter(b=>b.checked).length;document.getElementById('pbar').style.width=(100*d/boxes.length)+'%';document.getElementById('ptxt').textContent=`${d} of ${boxes.length} steps done`};
+document.getElementById('phases').addEventListener('change',e=>{saved[e.target.id]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(x){}upd()});
+document.getElementById('reset').addEventListener('click',()=>{boxes.forEach(b=>b.checked=false);saved={};try{localStorage.removeItem(KEY)}catch(x){}upd()});
+upd();
+
+/* ---------- tables ---------- */
+const rows=(id,data)=>document.getElementById(id).innerHTML=data.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+rows('ptab',[
+['Base with feet and screen','Kept as the floor','Rails cut for the bed carrier','Floor of the machine; screen stays on the front'],
+['Gantry U-frame + Z motors + screws + sync belt','Left wall','Right wall','Side walls and the 4-corner Z lift'],
+['Z carriages (V-wheel plates)','2','2','Carry the bed carrier in the four corners'],
+['Y motor (taller)','Motor A','Motor B','Matched CoreXY drive motors'],
+['X motor','Spare','Spare','Keep for repairs'],
+['X 2040 beam','Option for X beam','Spare','Use if you skip the X rail'],
+['Heated bed, PEI sheet, MOSFET board','Used','Spare',''],
+['Toolhead and ribbon cable','Used','Spare','Spare ribbon is handy for an extension'],
+['ZNP-K1 board, 400 W PSU','Used','Spare',''],
+['Stabiliser rods','Braces','Braces','Diagonal bracing for the tall frame'],
+]);
+rows('wtab',[
+['X','Motor A, rear left','CoreXY "X" stepper'],
+['Y','Motor B, rear right','CoreXY "Y" stepper'],
+['Z','Left Z pair, stock splitter cable','From printer A\'s gantry'],
+['E1 + TMC2209','Right Z pair, splitter from printer B','Needs a US$10 driver'],
+['E0','Extruder in the toolhead','Through the stock ribbon cable'],
+['HB / MOS board','Heated bed','Stock MOSFET board'],
+['X/Y endstop inputs','Switches at the homing corner','Or sensorless homing'],
+]);
+rows('ftab',[
+['Jog X and the head moves along Y','Motor cables swapped','Swap the X and Y motor plugs, power off first'],
+['Head moves diagonally on X','One motor turns the wrong way','Add or remove ! on that stepper\'s dir_pin'],
+['Moves right axis, wrong direction','Both motors reversed','Invert both dir_pins'],
+['Clicking or skipping in one corner','Belts uneven or too tight','Match tension; another builder crashed after over-tightening'],
+['Gantry not square to the front','Belts off by a tooth','Re-clamp one belt a tooth over'],
+['Z grinds or one corner lags','Carrier binding or sync belt slipping','Loosen the carrier, re-square, re-tension sync belts'],
+]);
+
+/* ---------- copy ---------- */
+document.getElementById('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('cfg').innerText);e.target.textContent='Copied'}catch(x){e.target.textContent='Select and copy'}setTimeout(()=>e.target.textContent='Copy',1800)});
+}
+</script>
+</body>
+</html>

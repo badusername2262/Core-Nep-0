@@ -1,0 +1,21 @@
+partdown 2
+part "Electronics box (board, PSU, bed MOSFET)" {
+  material "PETG"
+  color "#2c3036"
+  made by print
+  or made by laser, material "Acrylic" (density: 0.00119 g/mm3)
+  // rough: sized for the ZNP-K1 board, 400 W PSU and MOS25 board side by side; check against yours
+  param w: length = 240 in 200..400 "Width"
+  param h: length = 200 in 150..300 "Height"
+  param d: length = 60 in 50..100 "Depth"
+
+  sketch box_plan on xz { outline = rect(w, h, center: [0, h / 2], corner: 6) }
+  box = extrude(box_plan, d, down: true)
+  hollow = shell(open: box.start, wall: 3)
+  // Fan grille for the board fan, and side vents for the PSU
+  sketch grille_plan on box.end at [0, 0, h * 0.65] { holes = repeat(circle(d: 5), at: spread(circle(d: 56), step: 7, margin: 3)) }
+  grille = cut(grille_plan, depth: 3)
+  sketch vent_plan on box.end at [0, 0, h * 0.3] { vents = repeat(slot(from: [-6, 0], to: [6, 0], width: 4), at: grid(center: [w * 0.25, 0], count: [3, 6], step: [18, 10])) }
+  vents = cut(vent_plan, depth: 3)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

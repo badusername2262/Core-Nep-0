@@ -1,0 +1,14 @@
+partdown 2
+part "MGN12 linear rail" {
+  material "1018 steel"
+  color "#c9ccd1"
+  bought
+  param length: length = 480 in 200..800 "Rail length"
+  designation "MGN12 rail, {length} mm"
+
+  sketch rail_plan on xy { outline = rect(12, length) }
+  rail = extrude(rail_plan, 8)
+  // Mounting holes every 25 mm, counterbored for M3
+  mounts = hole(rail.end, at: row(from: [0, -length / 2 + 15], to: [0, length / 2 - 15], count: round((length - 30) / 25) + 1), d: 3.5, counterbore_d: 6, counterbore_depth: 3.5)
+  frame origin = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

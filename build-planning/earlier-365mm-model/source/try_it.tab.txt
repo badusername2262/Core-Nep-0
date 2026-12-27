@@ -1,0 +1,20 @@
+{"title": "Try it", "show": "world", "format": "3.146", "physics": 7, "result": "illustrated",
+ "place": "workbench", "scaleProp": false,
+ "design": {"fixed": true},
+ "camera": {"from": [28, 11], "at": [0, 0, 320], "span": 1500},
+ "scenes": [
+  {"title": "Trace a layer", "seconds": 10, "expect": ["design stays upright"],
+   "steps": [{"t": 0.3, "set": "run", "to": 1, "button": "Run the CoreXY"}],
+   "electronics": {"loop": {"ph": "ph + run * dt * 90"},
+    "outputs": [
+     {"motor": "bed_z", "to": -160, "speed": 60, "most": "1500 N"},
+     {"motor": "head_x", "to": "run * 150 * sin(ph)", "speed": 500},
+     {"motor": "gantry_y", "to": "40 + run * 150 * cos(ph)", "speed": 500},
+     {"noise": "whine", "spinSpeed": "900 rpm * run", "count": 20, "level": "0.35 * run"},
+     {"mark": "Toolhead", "at": ["head", 0, -44, -10], "text": "XY on 2 belts", "when": "run"}]}},
+  {"title": "Lower the bed", "seconds": 8, "expect": [],
+   "steps": [{"t": 0.3, "set": "drop", "to": 1, "button": "Drop the bed 330 mm"}, {"t": 4.5, "set": "drop", "to": 0, "button": "Raise it"}],
+   "electronics": {"outputs": [
+     {"motor": "bed_z", "to": "-20 - 330 * drop", "speed": 90, "most": "1500 N"},
+     {"noise": "whine", "spinSpeed": "300 rpm", "count": 4, "level": "0.25"},
+     {"mark": "4 Z screws", "at": ["bed", 0, 0, 40], "text": "z_tilt levels the corners"}]}}]}
